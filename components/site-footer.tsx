@@ -6,7 +6,7 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 sm:flex-row">
         <div className="flex items-center gap-2">
           <Hexagon className="size-5 text-primary" strokeWidth={2.5} />
-          <span className="text-sm font-semibold text-foreground">SkinETH</span>
+          <span className="text-sm font-semibold text-foreground">SkinVault</span>
           <span className="text-xs text-muted-foreground">
             CS2 Marketplace on Ethereum
           </span>

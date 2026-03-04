@@ -8,3 +8,8 @@ node_modules/
 .next/
 .env*.local
 .DS_Store
+
+# Go backend – real secrets (committed version is .env.example)
+backend/.env
+backend/main
+backend/*.exe

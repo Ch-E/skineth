@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import {
   User,
   Plus,
@@ -24,6 +23,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useUser } from "@/contexts/UserContext"
 
 interface SiteHeaderProps {
   activeTab: string
@@ -31,7 +31,7 @@ interface SiteHeaderProps {
 }
 
 export function SiteHeader({ activeTab, onTabChange }: SiteHeaderProps) {
-  const [isLoggedIn, setIsLoggedIn] = useState(true)
+  const { user, isLoading, login, logout } = useUser()
 
   const navItems = [
     { id: "marketplace", label: "Marketplace" },
@@ -77,7 +77,7 @@ export function SiteHeader({ activeTab, onTabChange }: SiteHeaderProps) {
 
         {/* Right Side: Balance + Cart + User */}
         <div className="flex items-center gap-3">
-          {isLoggedIn ? (
+          {!isLoading && user ? (
             <>
               {/* ETH Balance */}
               <div className="hidden items-center gap-1.5 rounded-md bg-secondary px-3 py-1.5 sm:flex">
@@ -96,11 +96,12 @@ export function SiteHeader({ activeTab, onTabChange }: SiteHeaderProps) {
               </Button>
 
               {/* User Dropdown */}
-              <UserDropdown onLogout={() => setIsLoggedIn(false)} />
+              <UserDropdown user={user} onLogout={logout} />
             </>
           ) : (
             <Button
-              onClick={() => setIsLoggedIn(true)}
+              onClick={login}
+              disabled={isLoading}
               className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
             >
               <LogIn className="size-4" />
@@ -131,17 +132,18 @@ export function SiteHeader({ activeTab, onTabChange }: SiteHeaderProps) {
   )
 }
 
-function UserDropdown({ onLogout }: { onLogout: () => void }) {
+function UserDropdown({ user, onLogout }: { user: { username: string; avatar: string } | null; onLogout: () => void }) {
+  const initials = user?.username?.slice(0, 2).toUpperCase() ?? "??"
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button className="flex items-center gap-2 rounded-md px-2 py-1.5 transition-colors hover:bg-secondary outline-none">
           <Avatar className="size-8 border border-border">
-            <AvatarImage src="https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_medium.jpg" alt="Steam avatar" />
-            <AvatarFallback className="bg-secondary text-foreground text-xs">LD</AvatarFallback>
+            <AvatarImage src={user?.avatar} alt={user?.username} />
+            <AvatarFallback className="bg-secondary text-foreground text-xs">{initials}</AvatarFallback>
           </Avatar>
           <span className="hidden text-sm font-medium text-foreground lg:block">
-            Liquid Dopamine
+            {user?.username}
           </span>
           <ChevronDown className="size-4 text-muted-foreground" />
         </button>
